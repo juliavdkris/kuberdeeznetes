@@ -1,0 +1,40 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: shittywebapp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server
+  namespace: shittywebapp
+spec:
+  replicas: 10
+  strategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app: server
+  template:
+    metadata:
+      labels:
+        app: server
+    spec:
+      containers:
+        - name: shittywebapp
+          image: ghcr.io/juliavdkris/shittywebapp:latest
+          ports:
+            - containerPort: 80
+---
+apiVersion: v1
+kind: Service
+metadata:
+  namespace: shittywebapp
+  name: loadbalancer
+spec:
+  type: LoadBalancer
+  selector:
+    app: server
+  ports:
+    - port: 8080
+      targetPort: 80
